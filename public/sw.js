@@ -1,5 +1,5 @@
 // Paths are relative because the toolbox also serves Pipkin at /pipkin/, next to other apps' caches.
-const CACHE = 'pipkin-v2';
+const CACHE = 'pipkin-v3';
 const SHELL = [
   "./",
   "manifest.webmanifest",

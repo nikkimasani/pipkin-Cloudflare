@@ -813,5 +813,110 @@ class Meter:
         return f"\${self.budget - self.spent:.2f} left"
 `.replace('\\$', '$'), 'Compare self.spent with self.budget. For the message: f"${self.budget - self.spent:.2f} left".', '\nm = Meter(8)\nm.add({"model": "big", "tokens": 550000})\nprint(m.status())\nm.add({"model": "big", "tokens": 550000})\nprint(m.status())'),
  ]},
+{ id: 'triage', name: 'Work problem sorter', icon: 'chart', goal: 'work', after: 3, about: 'Turn a pasted list of problems into what to do first and a count for each app.', use: 'To use it at work, open it in the Sandbox and swap the lines at the top for your own, one problem per line. Change the watch list to the words that mean trouble for you. It runs only on this device, but leave out names and private details anyway.', steps: [
+  write("Each line is an app, then a comma and a space, then the problem. Write `load(text)` that returns a list of dictionaries with the keys `app` and `problem`.", T`tickets = """Portal, login page is down
+Reports, export is slow
+Portal, cannot reset password
+Search, results out of order
+Portal, new user cannot sign in"""
+`, T`tickets = """Portal, login page is down
+Reports, export is slow
+Portal, cannot reset password
+Search, results out of order
+Portal, new user cannot sign in"""
+
+def load(text):
+    rows = []
+    for line in text.split("\n"):
+        app, problem = line.split(", ")
+        rows.append({"app": app, "problem": problem})
+    return rows
+`, "Split the text into lines, then split each line at a comma and a space. Append one dictionary per line.", "\nrows = load(tickets)\nprint(len(rows))\nprint(rows[0][\"app\"], \"/\", rows[0][\"problem\"])"),
+  write("Make a list called `watch` with the words `down` and `cannot`. Then write `is_urgent(row)` that returns `True` when the problem has any of those words in it.", null, T`tickets = """Portal, login page is down
+Reports, export is slow
+Portal, cannot reset password
+Search, results out of order
+Portal, new user cannot sign in"""
+
+watch = ["down", "cannot"]
+
+def load(text):
+    rows = []
+    for line in text.split("\n"):
+        app, problem = line.split(", ")
+        rows.append({"app": app, "problem": problem})
+    return rows
+
+def is_urgent(row):
+    for word in watch:
+        if word in row["problem"]:
+            return True
+    return False
+`, "Loop over watch. If the word is in row[\"problem\"], return True. After the loop, return False.", "\nfor r in load(tickets):\n    print(r[\"app\"], is_urgent(r))"),
+  write("Write `counts(rows)` that returns a dictionary with how many problems each app has.", null, T`tickets = """Portal, login page is down
+Reports, export is slow
+Portal, cannot reset password
+Search, results out of order
+Portal, new user cannot sign in"""
+
+watch = ["down", "cannot"]
+
+def load(text):
+    rows = []
+    for line in text.split("\n"):
+        app, problem = line.split(", ")
+        rows.append({"app": app, "problem": problem})
+    return rows
+
+def is_urgent(row):
+    for word in watch:
+        if word in row["problem"]:
+            return True
+    return False
+
+def counts(rows):
+    c = {}
+    for r in rows:
+        c[r["app"]] = c.get(r["app"], 0) + 1
+    return c
+`, "Start with c = {}. For each row: c[r[\"app\"]] = c.get(r[\"app\"], 0) + 1.", "\nc = counts(load(tickets))\nprint(c[\"Portal\"], c[\"Reports\"], c[\"Search\"])"),
+  write("Write `summary(text)`. Print `Do first`, then each urgent problem like `- Portal: login page is down`. Then print `Totals`, and each app like `- Portal: 3`, biggest first.", null, T`tickets = """Portal, login page is down
+Reports, export is slow
+Portal, cannot reset password
+Search, results out of order
+Portal, new user cannot sign in"""
+
+watch = ["down", "cannot"]
+
+def load(text):
+    rows = []
+    for line in text.split("\n"):
+        app, problem = line.split(", ")
+        rows.append({"app": app, "problem": problem})
+    return rows
+
+def is_urgent(row):
+    for word in watch:
+        if word in row["problem"]:
+            return True
+    return False
+
+def counts(rows):
+    c = {}
+    for r in rows:
+        c[r["app"]] = c.get(r["app"], 0) + 1
+    return c
+
+def summary(text):
+    rows = load(text)
+    print("Do first")
+    for r in rows:
+        if is_urgent(r):
+            print("-", r["app"] + ":", r["problem"])
+    print("Totals")
+    for app, n in sorted(counts(rows).items(), key=lambda p: p[1], reverse=True):
+        print("-", app + ":", n)
+`, "Load the rows once. Loop to print the urgent ones, then loop over sorted(counts(rows).items(), key=lambda p: p[1], reverse=True).", "\nsummary(tickets)"),
+ ]},
 ];
 if (typeof module !== 'undefined') module.exports = { WEEKS, PROJECTS };
